@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>Chat App</h1>
+    <div id="messageDisplay" style="height: 50vh; width: 50vw; background-color: aquamarine ;"></div>
+    <input type="text" placeholder="type your msg here" id="message"
+        style="height: 10vh; width: 40vw; font-size: larger;">
+    <button onclick="sendMessage()">Send</button>
+
+    <h2 style="margin-top: 10rem;">join Room</h2>
+    <input type="text" placeholder="enter roomId" id="inputId">
+    <button onclick="joinRoom()">Join Room</button>
+    <div id="roomMessage" style="height: 30vh; width: 50vw; background-color:bisque ;"></div>
+    <input type="text" placeholder="type your msg here" id="inputMessage"
+        style="height: 10vh; width: 40vw; font-size: larger;">
+    <button onclick="sendGroupMessage()"></button>
+
+
+    <!-- when we write this scipt then this file automatically gets access of index.js's socket -->
+    <!-- By default, the Socket.IO server exposes a client bundle at /socket.io/socket.io.js -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        console.log(socket);
+        // socket contains the id of that particular client
+        // if i open the server in another tab(in another browser), then port no. will be different
+        // server client ko identify kaise krta hai?? //by id address and port no. // here ip address tho same hai, but different port no.
+        // if port no. is differenet then they both will be considered as different clients
+        // hence, both will have different socket id
+
+        // console.log(socket.id); // why giving undefined?? // ek dum se socket connection thodi banega // it will take sometime, then id will be printed
+
+
+        // on : listen krr raha hai:: connect hua ki nahi connect hua ki nahi
+        socket.on('connect',()=>{ //jbb frontend and backend connect hojaenge tbb ye run hoga  //jbb connection ban jata hai, tbhi id milega
+            console.log(socket.id);
+        })
+
+        const messageBox = document.getElementById('messageDisplay');
+        const messageInput = document.getElementById('message');
+        const inputId = document.getElementById('inputId');
+        const inputMessage = document.getElementById('inputMessage');
+        let sendRoomId;
+        function sendMessage(){
+            const msg = messageInput.value;
+
+            socket.emit('message',msg); // ye key-value pair mei jaega
+            // socket.emit // when we send data from client to server
+            // io.emit // jb sbb ko bhejte hn tb 'io' ka use hota hai
+            // on : listen krna
+
+            messageInput.value = '';
+
+            const element = document.createElement('div');
+            element.textContent = msg;
+            element.style.textAlign = 'right';
+            messageBox.appendChild(element);
+        }
+
+
+        socket.on('new-message',(data)=>{
+            const element = document.createElement('div');
+            element.textContent = data;
+            messageBox.appendChild(element);
+        })
+
+        // join room
+        function joinRoom(){
+            const roomId = inputId.value;
+            sendRoomId = roomId;
+            socket.emit('join-room',roomId);
+        }
+
+
+        function sendGroupMessage(){
+            const msg = inputMessage.value;
+
+            socket.emit('group-Message',{room: sendRoomId, msg}); 
+
+            inputMessage.value = '';
+
+            const element = document.createElement('div');
+            element.textContent = msg;
+            element.style.textAlign = 'right';
+            roomMessage.appendChild(element);
+        }
+    </script>
+</body>
+
+</html>
